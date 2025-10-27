@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculateur de Parité Hommes/Femmes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bleu-fonce: #111F49;
+            --blanc: #FFFFFF;
+            --bleu-clair: #38B6FF;
+            --bleu-ciel: #F0F7FB;
+            --bleu-ciel-2: #96DDF8;
+        }
+        
+        .calculator-card {
+            transition: all 0.3s ease;
+        }
+        .calculator-card:hover {
+            transform: translateY(-2px);
+        }
+        .result-animation {
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .bg-primary { background-color: var(--bleu-fonce); }
+        .bg-secondary { background-color: var(--bleu-clair); }
+        .bg-light { background-color: var(--bleu-ciel); }
+        .text-primary { color: var(--bleu-fonce); }
+        .text-secondary { color: var(--bleu-clair); }
+        .hover-secondary:hover { background-color: var(--bleu-clair); }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-light font-sans">
+  <div class="max-w-4xl mx-auto px-4 py-8">
+   <section>
+    <div class="bg-white rounded-xl shadow-lg p-8 calculator-card">
+     <div class="mb-8">
+      <h2 class="text-3xl font-bold text-primary mb-4">Calculateur de Parité Hommes/Femmes</h2>
+      <p class="text-lg text-gray-600">Vérifiez le respect des règles de parité hommes/femmes sur votre liste électorale et assurez-vous de la conformité légale.</p>
+     </div>
+     <form onsubmit="calculateParite(event)" class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+       <div><label for="nb-candidats" class="block text-lg font-medium text-gray-700 mb-3"> Nombre total de candidats </label> <input type="number" id="nb-candidats" name="nb-candidats" min="1" class="w-full px-6 py-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Ex: 29" required>
+       </div>
+       <div><label for="nb-femmes" class="block text-lg font-medium text-gray-700 mb-3"> Nombre de femmes </label> <input type="number" id="nb-femmes" name="nb-femmes" min="0" class="w-full px-6 py-4 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Ex: 15" required>
+       </div>
+      </div><button type="submit" class="w-full bg-secondary text-white py-4 px-8 rounded-lg font-medium text-lg hover-secondary transition-colors"> Vérifier la parité de la liste </button>
+     </form>
+     <div id="result-parite" class="mt-8 hidden"></div>
+    </div>
+   </section>
+  </div>
+  <script>
+        function calculateParite(event) {
+            event.preventDefault();
+            const nbTotal = parseInt(document.getElementById('nb-candidats').value);
+            const nbFemmes = parseInt(document.getElementById('nb-femmes').value);
+            const nbHommes = nbTotal - nbFemmes;
+            
+            const pourcentageFemmes = (nbFemmes / nbTotal * 100).toFixed(1);
+            const pourcentageHommes = (nbHommes / nbTotal * 100).toFixed(1);
+            
+            let conformite, message, colorClass;
+            
+            if (Math.abs(nbFemmes - nbHommes) <= 1) {
+                conformite = "✅ Conforme";
+                message = "La parité est respectée.";
+                colorClass = "green";
+            } else {
+                conformite = "❌ Non conforme";
+                message = "La parité n'est pas respectée. L'écart entre hommes et femmes ne doit pas dépasser 1.";
+                colorClass = "red";
+            }
+
+            const resultDiv = document.getElementById('result-parite');
+            resultDiv.innerHTML = `
+                <div class="result-animation bg-${colorClass}-50 border border-${colorClass}-200 rounded-lg p-4">
+                    <h3 class="text-lg font-semibold text-${colorClass}-900 mb-3">${conformite}</h3>
+                    <div class="grid grid-cols-2 gap-4 mb-3">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-${colorClass}-800">${nbFemmes}</div>
+                            <div class="text-sm text-${colorClass}-600">Femmes (${pourcentageFemmes}%)</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-${colorClass}-800">${nbHommes}</div>
+                            <div class="text-sm text-${colorClass}-600">Hommes (${pourcentageHommes}%)</div>
+                        </div>
+                    </div>
+                    <p class="text-${colorClass}-800">${message}</p>
+                </div>
+            `;
+            resultDiv.classList.remove('hidden');
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99515226b2c89ec9',t:'MTc2MTU1ODk1OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
